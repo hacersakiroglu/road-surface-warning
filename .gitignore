@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Data and models (never commit)
+data/
+*.zip
+*.pt
+*.onnx
+*.tflite
+runs/
+
+# Own recordings (privacy)
+recordings/
+frames_raw/
+
+# Colab / system
+.ipynb_checkpoints/
+.DS_Store
