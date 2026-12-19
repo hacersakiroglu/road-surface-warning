@@ -1,0 +1,10 @@
+ultralytics
+scikit-learn
+pandas
+numpy
+matplotlib
+requests
+remotezip
+tqdm
+torch
+torchvision
