@@ -15,10 +15,10 @@ notice too late. A camera-based classifier can give an early warning without ext
 | Component | Status |
 |---|---|
 | Dataset inspection and leakage check (WRD v2, RGB only) | Done |
-| Leakage-free re-split and subsampling | In progress |
-| Baseline classifier (YOLOv8n-cls) | Planned |
+| Leakage-free re-split and subsampling | Done |
+| Baseline classifier (YOLOv8n-cls) | Done |
+| Per-class evaluation and confusion matrix (baseline) | Done |
 | ResNet-18 / MobileNetV3 comparison (PyTorch) | Planned |
-| Per-class evaluation and confusion matrix | Planned |
 | Own test set (Ankara dashcam recordings) | Future work |
 | Temporal smoothing and warning logic | Future work |
 | Real-time demo, ONNX/TFLite latency | Future work |
@@ -71,8 +71,27 @@ images are fetched with HTTP range requests that respect the `x-ratelimit-*` hea
 
 ## Results
 
-Results will be added once training is finished (per-class precision / recall / F1,
-confusion matrix, model comparison, latency).
+Baseline: YOLOv8n-cls (ImageNet-pretrained), 15 epochs, 224×224, batch 64, seed 0,
+trained on the leakage-free block split described above. Test set: 800 images
+(200 per class), single run.
+
+| Class | Precision | Recall | F1 |
+|---|---|---|---|
+| dry | 0.960 | 0.835 | 0.893 |
+| ice | 0.932 | 0.960 | 0.946 |
+| snow | 0.984 | 0.950 | 0.967 |
+| wet | 0.855 | 0.970 | 0.909 |
+
+Overall accuracy: 92.9 % (743 / 800), macro F1: 0.929.
+
+![Confusion matrix](results/confusion_yolov8n.png)
+
+Full report: [`results/classification_report_yolov8n.txt`](results/classification_report_yolov8n.txt)
+
+**Main error:** 29 of 200 dry images were predicted as wet (false alarms). In the
+other direction, only 7 of 600 wet/snow/ice images were predicted as dry (2 of them
+ice). With few independent test blocks per class and a single training run, these
+numbers carry wide uncertainty and should not be read as real-world performance.
 
 ## Limitations
 
@@ -85,6 +104,7 @@ confusion matrix, model comparison, latency).
 - The test set contains only a few independent recording blocks per class, especially for
   snow, so per-class numbers have wide uncertainty.
 - Subsampling means the models see only a small fraction of the available data.
+- Results come from a single training run with one seed; no confidence intervals yet.
 - A "dry" prediction does not mean the road is safe.
 
 ## Project structure
